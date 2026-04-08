@@ -1,0 +1,10 @@
+env_name: rosrecover
+title: ROSRecover
+description: "An RL environment where an LLM agent debugs broken ROS2 Python nodes using tool calls. The agent reads the broken code, runs tests, edits the file to fix bugs, and earns reward as tests pass."
+version: "0.1.0"
+tags:
+  - robotics
+  - ros2
+  - debugging
+  - tool-use
+  - real-world

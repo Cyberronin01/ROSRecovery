@@ -1,5 +1,5 @@
 [project]
-name = "rosrecover"
+name = "rosrecover-v2"
 version = "0.1.0"
 description = "ROSRecover: ROS2 Bug-Fix RL Environment for OpenEnv"
 requires-python = ">=3.10"

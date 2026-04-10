@@ -1,30 +1,28 @@
-"""HTTP client for ROSRecover environment."""
-import httpx
-from typing import Any, Dict
+"""
+ROSRecover V2 client — OpenEnv EnvClient subclass.
+Allows any OpenEnv-compatible RL framework to interact with the environment.
+"""
+from dataclasses import asdict
+from typing import Any
+
+from openenv.core import EnvClient, StepResult
+
+from rosrecover.models import Action, Observation
 
 
-class ROSRecoverClient:
-    def __init__(self, base_url: str = "http://localhost:7860"):
-        self.base_url = base_url.rstrip("/")
-        self.client = httpx.Client(timeout=30)
+class ROSRecoverClient(EnvClient[Action, Observation, Any]):
+    """HTTP client for the ROSRecover V2 environment."""
 
-    def reset(self) -> Dict[str, Any]:
-        r = self.client.post(f"{self.base_url}/reset")
-        r.raise_for_status()
-        return r.json()
+    def _step_payload(self, action: Action) -> dict:
+        return asdict(action)
 
-    def step(self, tool: str, args: Dict[str, Any] = None) -> Dict[str, Any]:
-        payload = {"tool": tool, "args": args or {}}
-        r = self.client.post(f"{self.base_url}/step", json=payload)
-        r.raise_for_status()
-        return r.json()
+    def _parse_result(self, payload: dict) -> StepResult[Observation]:
+        obs_data = payload.get("observation", {})
+        return StepResult(
+            observation=Observation(**obs_data),
+            reward=payload.get("reward", 0.0),
+            done=payload.get("done", False),
+        )
 
-    def get_state(self) -> Dict[str, Any]:
-        r = self.client.get(f"{self.base_url}/state")
-        r.raise_for_status()
-        return r.json()
-
-    def health(self) -> Dict[str, Any]:
-        r = self.client.get(f"{self.base_url}/health")
-        r.raise_for_status()
-        return r.json()
+    def _parse_state(self, payload: dict) -> Any:
+        return payload

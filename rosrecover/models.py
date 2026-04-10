@@ -1,47 +1,51 @@
-from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
+"""
+ROSRecover V2 — OpenEnv-native models.
+Uses dataclasses inherited from openenv.core.env_server base classes.
+"""
+from typing import Any, Dict, List, Optional
+from pydantic import Field
 
+from openenv.core.env_server import (
+    Action as BaseAction,
+    Observation as BaseObservation,
+    State as BaseState,
+)
 
-class Action(BaseModel):
-    """Action the LLM agent takes. Must include a 'thought' (chain-of-thought reasoning)."""
-    thought: str = ""        # ReAct: agent's reasoning before acting
-    tool: str                # read_file | run_tests | edit_file | list_bugs | ros_docs
-    args: Dict[str, Any] = {}
+class Action(BaseAction):
+    """Agent action: selects a tool and provides arguments + reasoning."""
+    tool: str = ""
+    args: Dict[str, Any] = Field(default_factory=dict)
+    thought: str = ""
 
-
-class Observation(BaseModel):
+class Observation(BaseObservation):
     """Structured observation returned after each action."""
-    tool_used: str
-    output: str
+    tool_used: str = ""
+    output: str = ""
     # Test state
-    tests_passed: int
-    tests_total: int
-    tests_output: str
-    # Structured hints (line numbers of likely issues)
-    line_hints: List[int] = []
-    # Node graph summary (topics published/subscribed)
-    node_graph: Dict[str, Any] = {}
+    tests_passed: int = 0
+    tests_total: int = 0
+    tests_output: str = ""
+    # Structured hints
+    line_hints: List[int] = Field(default_factory=list)
+    # Node graph summary
+    node_graph: Dict[str, Any] = Field(default_factory=dict)
     # Step info
-    step: int
-    done: bool
-    # Curriculum info
+    step: int = 0
     difficulty: str = "easy"
     curriculum_level: int = 0
 
-
-class State(BaseModel):
-    """Full environment state."""
-    scenario_id: int
-    node_filename: str
-    node_code: str
-    test_code: str
-    bugs_injected: List[str]
-    difficulty: str = "medium"
-    step: int
-    max_steps: int
-    done: bool
-    tests_passed: int
-    tests_total: int
-    # Curriculum tracking
-    curriculum_level: int = 0     # 0=easy, 1=medium, 2=hard
-    wins_at_level: int = 0        # wins needed to advance level
+class State(BaseState):
+    """Full environment state — tracks scenario, curriculum and code."""
+    scenario_id: str = ""
+    node_filename: str = "node.py"
+    node_code: str = ""
+    test_code: str = ""
+    bugs_injected: List[str] = Field(default_factory=list)
+    difficulty: str = "easy"
+    step: int = 0
+    max_steps: int = 10
+    done: bool = False
+    tests_passed: int = 0
+    tests_total: int = 0
+    curriculum_level: int = 0
+    wins_at_level: int = 0

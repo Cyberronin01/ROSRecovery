@@ -1,0 +1,9 @@
+.git
+__pycache__
+*.py[cod]
+*.egg-info
+.venv
+venv
+uv.lock
+outputs/
+*.pyc
